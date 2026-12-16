@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#14532D"/>
+  <rect x="36" y="36" width="440" height="440" fill="none" stroke="#D6CEBE" stroke-width="10"/>
+  <rect x="54" y="54" width="404" height="404" fill="none" stroke="#D6CEBE" stroke-width="3" opacity="0.6"/>
+  <text x="256" y="242" text-anchor="middle" font-family="Georgia, serif" font-size="148" font-weight="700" fill="#FBF9F5">₹</text>
+  <text x="256" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="58" font-weight="700" letter-spacing="8" fill="#FBF9F5">MLMDF</text>
+  <line x1="126" y1="368" x2="386" y2="368" stroke="#D6CEBE" stroke-width="4"/>
+  <text x="256" y="406" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="600" letter-spacing="5" fill="#D7ECDF">FUND LEDGER</text>
+</svg>

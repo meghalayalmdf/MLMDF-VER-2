@@ -1,0 +1,431 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.size() >= 5;
+    }
+
+    function currentUserEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && currentUserEmail() == 'ankitkumarsaraf@gmail.com';
+    }
+
+    function hasAdminEmailGrant() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/admin_emails/$(currentUserEmail()));
+    }
+
+    function adminEmailGrantData() {
+      return get(/databases/$(database)/documents/admin_emails/$(currentUserEmail())).data;
+    }
+
+    function isAuthorizedAdmin() {
+      return isBootstrappedAdmin() || hasAdminEmailGrant();
+    }
+
+    function hasAdminPermission(permission) {
+      return isBootstrappedAdmin()
+        || (
+          hasAdminEmailGrant()
+          && (
+            (
+              !('permissions' in adminEmailGrantData())
+              && permission in ['view_overview', 'record_receipts', 'record_expenditures', 'view_ledger']
+            )
+            || (
+              'permissions' in adminEmailGrantData()
+              && adminEmailGrantData().permissions is list
+              && permission in adminEmailGrantData().permissions
+            )
+          )
+        );
+    }
+
+    function canManageAdmins() {
+      return isBootstrappedAdmin()
+        || (
+          hasAdminEmailGrant()
+          && 'permissions' in adminEmailGrantData()
+          && adminEmailGrantData().permissions is list
+          && 'manage_admins' in adminEmailGrantData().permissions
+        );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailDocId(id) {
+      return id is string && id.size() >= 5 && id.size() <= 160 && id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidFYCounterId(id) {
+      return id is string && id.size() == 9 && id.matches('^FY[0-9]{4}-[0-9]{2}$');
+    }
+
+    function isValidLookupHash(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]{64}$');
+    }
+
+    // --- Entity Validation Blueprints (Synchronized with firebase-blueprint.json) ---
+    function isValidFinancialYearCounter(data) {
+      return data.keys().hasAll(['financialYear', 'lastReceiptNumber', 'lastVoucherNumber', 'updatedAt'])
+        && data.keys().hasOnly(['financialYear', 'lastReceiptNumber', 'lastVoucherNumber', 'updatedAt'])
+        && data.financialYear is string && data.financialYear.size() == 7 && data.financialYear.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.lastReceiptNumber is int && data.lastReceiptNumber >= 0 && data.lastReceiptNumber <= 9999999
+        && data.lastVoucherNumber is int && data.lastVoucherNumber >= 0 && data.lastVoucherNumber <= 9999999
+        && (data.updatedAt is string || data.updatedAt is timestamp);
+    }
+
+    function isValidAccountingReceipt(data) {
+      return data.keys().hasAll([
+          'receiptNo', 'date', 'financialYear', 'donorName', 'phone',
+          'fundCategory', 'amountINR', 'currency', 'exchangeRate',
+          'paymentMode', 'referenceNo', 'sourceChannel', 'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'receiptNo', 'date', 'financialYear', 'donorName', 'phone',
+          'email', 'address', 'panNumber', 'fundCategory', 'amountINR',
+          'currency', 'foreignAmount', 'exchangeRate', 'paymentMode',
+          'referenceNo', 'gatewayPaymentId', 'sourceChannel', 'remarks', 'createdBy'
+        ])
+        && data.receiptNo is string && data.receiptNo.size() >= 14 && data.receiptNo.size() <= 32
+        && data.receiptNo.matches('^RCPT/[0-9]{4}-[0-9]{2}/[0-9]{4,}$')
+        && data.date is string && data.date.size() >= 10 && data.date.size() <= 40
+        && data.financialYear is string && data.financialYear.size() == 7 && data.financialYear.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.receiptNo[5:12] == data.financialYear
+        && data.donorName is string && data.donorName.size() >= 2 && data.donorName.size() <= 140
+        && data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 20
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('address' in data) || (data.address is string && data.address.size() <= 360))
+        && (!('panNumber' in data) || (data.panNumber is string && data.panNumber.size() <= 10 && data.panNumber.matches('^([A-Z]{5}[0-9]{4}[A-Z])?$')))
+        && data.fundCategory in [
+          'General Fund',
+          'Corpus Fund',
+          'Education & Welfare',
+          'Relief & Medical',
+          'Foreign Contribution (FCRA)'
+        ]
+        && data.amountINR is number && data.amountINR > 0 && data.amountINR <= 100000000
+        && data.currency is string && data.currency.size() >= 3 && data.currency.size() <= 6
+        && (!('foreignAmount' in data) || (data.foreignAmount is number && data.foreignAmount > 0))
+        && data.exchangeRate is number && data.exchangeRate > 0 && data.exchangeRate <= 10000
+        && data.paymentMode in ['UPI', 'Card', 'NetBanking', 'Cash', 'Cheque', 'NEFT/RTGS/IMPS']
+        && data.referenceNo is string && data.referenceNo.size() <= 100
+        && (!('gatewayPaymentId' in data) || (data.gatewayPaymentId is string && data.gatewayPaymentId.size() <= 120))
+        && data.sourceChannel in ['web', 'mobile', 'manual_desk']
+        && (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 400))
+        && data.createdBy is string && data.createdBy.size() >= 2 && data.createdBy.size() <= 160;
+    }
+
+    function isValidExpenditure(data) {
+      return data.keys().hasAll([
+          'voucherNo', 'date', 'financialYear', 'payeeName', 'category',
+          'fundCategory', 'amountINR', 'paymentMode', 'billReference', 'enteredBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'voucherNo', 'date', 'financialYear', 'payeeName', 'category',
+          'fundCategory', 'amountINR', 'paymentMode', 'billReference', 'remarks', 'enteredBy'
+        ])
+        && data.voucherNo is string && data.voucherNo.size() >= 13 && data.voucherNo.size() <= 32
+        && data.voucherNo.matches('^VCH/[0-9]{4}-[0-9]{2}/[0-9]{4,}$')
+        && data.date is string && data.date.size() >= 10 && data.date.size() <= 40
+        && data.financialYear is string && data.financialYear.size() == 7 && data.financialYear.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.voucherNo[4:11] == data.financialYear
+        && data.payeeName is string && data.payeeName.size() >= 2 && data.payeeName.size() <= 140
+        && data.category in [
+          'Program & Welfare',
+          'Salaries & Honorarium',
+          'Office & Admin',
+          'Travel & Logistics',
+          'Events',
+          'Utilities & Rent',
+          'Equipment',
+          'Other'
+        ]
+        && data.fundCategory in [
+          'General Fund',
+          'Corpus Fund',
+          'Education & Welfare',
+          'Relief & Medical',
+          'Foreign Contribution (FCRA)'
+        ]
+        && data.amountINR is number && data.amountINR > 0 && data.amountINR <= 100000000
+        && data.paymentMode in ['UPI', 'Bank Transfer (NEFT/RTGS)', 'Cash', 'Cheque', 'Card']
+        && data.billReference is string && data.billReference.size() <= 100
+        && (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 400))
+        && data.enteredBy is string && data.enteredBy.size() >= 3 && data.enteredBy.size() <= 160;
+    }
+
+    function isValidOrgProfile(data) {
+      return data.keys().hasAll([
+          'organizationName', 'registeredAddress', 'signatoryName', 'signatoryDesignation'
+        ])
+        && data.keys().hasOnly([
+          'organizationName', 'tagline', 'logoUrl', 'registeredAddress',
+          'contactPhone', 'officialEmail', 'organizationPan', 'registration12A',
+          'registration80G', 'registrationFCRA', 'signatoryName',
+          'signatoryDesignation', 'updatedAt', 'updatedBy'
+        ])
+        && data.organizationName is string && data.organizationName.size() >= 2 && data.organizationName.size() <= 180
+        && (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 220))
+        && (!('logoUrl' in data) || (
+          data.logoUrl is string
+          && data.logoUrl.size() <= 500
+          && (
+            data.logoUrl == ''
+            || data.logoUrl.matches('^/[^/].*$')
+            || data.logoUrl.matches('^https?://.*$')
+          )
+        ))
+        && data.registeredAddress is string && data.registeredAddress.size() >= 5 && data.registeredAddress.size() <= 360
+        && (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 30))
+        && (!('officialEmail' in data) || (data.officialEmail is string && data.officialEmail.size() <= 160))
+        && (!('organizationPan' in data) || (data.organizationPan is string && data.organizationPan.size() <= 20))
+        && (!('registration12A' in data) || (data.registration12A is string && data.registration12A.size() <= 80))
+        && (!('registration80G' in data) || (data.registration80G is string && data.registration80G.size() <= 80))
+        && (!('registrationFCRA' in data) || (data.registrationFCRA is string && data.registrationFCRA.size() <= 80))
+        && data.signatoryName is string && data.signatoryName.size() >= 2 && data.signatoryName.size() <= 120
+        && data.signatoryDesignation is string && data.signatoryDesignation.size() >= 2 && data.signatoryDesignation.size() <= 120
+        && (!('updatedAt' in data) || data.updatedAt is string || data.updatedAt is timestamp)
+        && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 160));
+    }
+
+    function isValidAdminEmailGrant(data) {
+      return data.keys().hasAll([
+          'email', 'displayName', 'designation', 'role', 'permissions', 'addedByEmail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'displayName', 'designation', 'role', 'permissions', 'workScope', 'addedByEmail', 'createdAt', 'updatedAt'
+        ])
+        && isValidEmailDocId(data.email)
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.designation is string && data.designation.size() >= 2 && data.designation.size() <= 80
+        && data.role in [
+          'super_admin',
+          'treasurer_admin',
+          'receipt_desk_admin',
+          'expenditure_admin',
+          'accounts_auditor',
+          'custom_admin',
+          'secretariat_admin'
+        ]
+        && data.permissions is list
+        && data.permissions.size() >= 1
+        && data.permissions.size() <= 6
+        && data.permissions.hasOnly([
+          'view_overview',
+          'record_receipts',
+          'record_expenditures',
+          'view_ledger',
+          'manage_settings',
+          'manage_admins'
+        ])
+        && (!('workScope' in data) || (data.workScope is string && data.workScope.size() <= 160))
+        && data.addedByEmail is string && data.addedByEmail.size() >= 5 && data.addedByEmail.size() <= 160
+        && (data.createdAt is string || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is string || data.updatedAt is timestamp);
+    }
+
+    function isValidPublicOnlineReceipt(data) {
+      return isValidAccountingReceipt(data)
+        && data.sourceChannel in ['web', 'mobile']
+        && data.createdBy == 'self_online'
+        && data.currency == 'INR'
+        && data.exchangeRate == 1
+        && !('foreignAmount' in data)
+        && data.paymentMode in ['UPI', 'Card', 'NetBanking', 'NEFT/RTGS/IMPS']
+        && data.referenceNo.size() >= 3
+        && existsAfter(/databases/$(database)/documents/counters/$('FY' + data.financialYear));
+    }
+
+    // --- 1. Financial Year Sequential Counters ---
+    match /counters/{counterId} {
+      // Exact FY counter doc contains only numeric serial counters (no PII)
+      allow get: if isValidFYCounterId(counterId) || (isAuthorizedAdmin() && isValidId(counterId));
+      allow list: if isAuthorizedAdmin();
+
+      allow create: if isValidFYCounterId(counterId)
+        && isValidFinancialYearCounter(incoming())
+        && counterId == 'FY' + incoming().financialYear
+        && (
+          (
+            incoming().lastReceiptNumber == 1
+            && incoming().lastVoucherNumber == 0
+          )
+          || (
+            hasAdminPermission('record_expenditures')
+            && incoming().lastReceiptNumber == 0
+            && incoming().lastVoucherNumber == 1
+          )
+        );
+
+      allow update: if isValidFYCounterId(counterId)
+        && isValidFinancialYearCounter(incoming())
+        && counterId == 'FY' + incoming().financialYear
+        && incoming().financialYear == existing().financialYear
+        && (
+          (
+            incoming().lastReceiptNumber == existing().lastReceiptNumber + 1
+            && incoming().lastVoucherNumber == existing().lastVoucherNumber
+          )
+          || (
+            hasAdminPermission('record_expenditures')
+            && incoming().lastVoucherNumber == existing().lastVoucherNumber + 1
+            && incoming().lastReceiptNumber == existing().lastReceiptNumber
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // --- 2. Unified Donation Receipts (Strict Admin Read; Admin or Validated Self-Online Create) ---
+    match /receipts/{receiptId} {
+      allow get: if isValidId(receiptId)
+        && (
+          hasAdminPermission('view_overview')
+          || hasAdminPermission('view_ledger')
+          || hasAdminPermission('record_receipts')
+        );
+      allow list: if hasAdminPermission('view_overview')
+        || hasAdminPermission('view_ledger')
+        || hasAdminPermission('record_receipts');
+
+      allow create: if isValidId(receiptId)
+        && (
+          (
+            isValidAccountingReceipt(incoming())
+            && hasAdminPermission('record_receipts')
+            && incoming().createdBy.lower() == currentUserEmail()
+          )
+          || isValidPublicOnlineReceipt(incoming())
+        );
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- 2b. Hash-Keyed Public Receipt Verification Lookups (Exact SHA-256 Hash Only) ---
+    match /receipt_lookups/{lookupId} {
+      // Strictly non-listable: callers must already know exact Receipt No + registered Phone/Email to derive lookupId
+      allow get: if isValidLookupHash(lookupId);
+      allow list: if false;
+
+      allow create: if isValidLookupHash(lookupId)
+        && (
+          (
+            isValidAccountingReceipt(incoming())
+            && hasAdminPermission('record_receipts')
+            && incoming().createdBy.lower() == currentUserEmail()
+          )
+          || isValidPublicOnlineReceipt(incoming())
+        );
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- 3. Fund Expenditures / Vouchers (Strict Admin Permission Enforcement) ---
+    match /expenditures/{voucherId} {
+      allow get: if isValidId(voucherId)
+        && (
+          hasAdminPermission('view_overview')
+          || hasAdminPermission('view_ledger')
+          || hasAdminPermission('record_expenditures')
+        );
+      allow list: if hasAdminPermission('view_overview')
+        || hasAdminPermission('view_ledger')
+        || hasAdminPermission('record_expenditures');
+
+      allow create: if isValidId(voucherId)
+        && isValidExpenditure(incoming())
+        && hasAdminPermission('record_expenditures')
+        && incoming().enteredBy.lower() == currentUserEmail();
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- 4. Organization Settings (Public read for orgProfile header; Permitted Admin write) ---
+    match /settings/{settingId} {
+      allow get: if settingId == 'orgProfile';
+      allow list: if isAuthorizedAdmin();
+
+      allow create: if settingId == 'orgProfile'
+        && isValidOrgProfile(incoming())
+        && hasAdminPermission('manage_settings');
+
+      allow update: if settingId == 'orgProfile'
+        && isValidOrgProfile(incoming())
+        && hasAdminPermission('manage_settings');
+
+      allow delete: if false;
+    }
+
+    // --- 5. Admin Email Allowlist & Granular Rights (Super Admin Managed) ---
+    match /admin_emails/{emailKey} {
+      allow get: if isVerifiedUser()
+        && isValidEmailDocId(emailKey)
+        && (emailKey == currentUserEmail() || canManageAdmins());
+
+      allow list: if canManageAdmins();
+
+      allow create: if isValidEmailDocId(emailKey)
+        && isValidAdminEmailGrant(incoming())
+        && canManageAdmins()
+        && incoming().email == emailKey
+        && incoming().addedByEmail.lower() == currentUserEmail();
+
+      allow update: if isValidEmailDocId(emailKey)
+        && isValidAdminEmailGrant(incoming())
+        && canManageAdmins()
+        && incoming().email == existing().email
+        && incoming().addedByEmail == existing().addedByEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'designation', 'role', 'permissions', 'workScope', 'updatedAt'
+        ]);
+
+      allow delete: if isValidEmailDocId(emailKey)
+        && canManageAdmins()
+        && emailKey != 'ankitkumarsaraf@gmail.com';
+    }
+
+    // --- Legacy Admin UID Records (Read-Only, Strictly Protected) ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAuthorizedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

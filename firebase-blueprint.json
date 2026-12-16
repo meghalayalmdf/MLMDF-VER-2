@@ -1,0 +1,1409 @@
+{
+  "entities": {
+    "Membership": {
+      "title": "Membership",
+      "description": "Official MLMDF (Reg. No. MLRS/2022/00043 of 2022) membership application and member record with Rs. 300 annual fee.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "membershipNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^MLMDF-[0-9]{4}-[0-9]{4,6}$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9+\\-\\s]{10,15}$"
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "occupation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "pincode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "linguisticCommunity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "epicNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30,
+          "pattern": "^[A-Za-z0-9/\\-\\s]{4,30}$"
+        },
+        "epicCopyAttached": {
+          "type": "boolean"
+        },
+        "photoAttached": {
+          "type": "boolean"
+        },
+        "membershipType": {
+          "type": "string",
+          "enum": ["ORDINARY_100", "YEARLY_300", "LIFETIME_10000"]
+        },
+        "admissionFeeInr": {
+          "type": "number"
+        },
+        "subscriptionFeeInr": {
+          "type": "number"
+        },
+        "place": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "signatureName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "cwcStatus": {
+          "type": "string",
+          "enum": ["pending_cwc_approval", "approved"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "autoRenewEnabled": {
+          "type": "boolean"
+        },
+        "joinedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "validUntil": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "membershipNumber",
+        "fullName",
+        "email",
+        "phone",
+        "dateOfBirth",
+        "occupation",
+        "address",
+        "district",
+        "pincode",
+        "linguisticCommunity",
+        "epicNumber",
+        "epicCopyAttached",
+        "photoAttached",
+        "membershipType",
+        "admissionFeeInr",
+        "subscriptionFeeInr",
+        "place",
+        "signatureName",
+        "cwcStatus",
+        "status",
+        "autoRenewEnabled",
+        "joinedDate",
+        "validUntil",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AutoDeductMandate": {
+      "title": "AutoDeductMandate",
+      "description": "Automatic annual Rs. 300 AutoPay mandate deducted on 1st January every year (UPI AutoPay / e-NACH / Card SI).",
+      "type": "object",
+      "properties": {
+        "mandateId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "membershipNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^MLMDF-[0-9]{4}-[0-9]{4,6}$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "amountInr": {
+          "type": "number"
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["ANNUAL"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["UPI_AUTOPAY", "ENACH_BANK", "CARD_SI"]
+        },
+        "paymentIdentifier": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "bankOrAppName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "umrn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "cancelled"]
+        },
+        "nextDebitDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-01-01$"
+        },
+        "lastDebitDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "totalCyclesCompleted": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "mandateId",
+        "userId",
+        "memberId",
+        "membershipNumber",
+        "memberName",
+        "amountInr",
+        "frequency",
+        "paymentMethod",
+        "paymentIdentifier",
+        "bankOrAppName",
+        "umrn",
+        "status",
+        "nextDebitDate",
+        "lastDebitDate",
+        "totalCyclesCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MoneyReceipt": {
+      "title": "MoneyReceipt",
+      "description": "Immutable official money receipt automatically issued upon Rs. 300 membership payment, Lifetime payment, or 1st January annual Rs. 300 AutoPay renewal.",
+      "type": "object",
+      "properties": {
+        "receiptId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serialNumber": {
+          "type": "number"
+        },
+        "receiptNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^MLMDF/MR/[0-9]{4}-[0-9]{2}/[0-9]{6}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "membershipNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^MLMDF-[0-9]{4}-[0-9]{4,6}$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "memberEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "memberPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "linguisticCommunity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "amountInr": {
+          "type": "number"
+        },
+        "amountInWords": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "purpose": {
+          "type": "string",
+          "enum": ["INITIAL_MEMBERSHIP", "YEARLY_MEMBERSHIP", "LIFETIME_MEMBERSHIP", "ANNUAL_AUTO_RENEWAL"]
+        },
+        "financialYear": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["UPI", "UPI_QR", "UPI_AUTOPAY", "ENACH_BANK", "NET_BANKING", "CARD_SI"]
+        },
+        "transactionRef": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_\\-]+$"
+        },
+        "mandateUmrn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ISSUED", "VOIDED"]
+        },
+        "validFrom": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "validUntil": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 10
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "receiptId",
+        "receiptNumber",
+        "userId",
+        "memberId",
+        "membershipNumber",
+        "memberName",
+        "memberEmail",
+        "memberPhone",
+        "district",
+        "linguisticCommunity",
+        "amountInr",
+        "amountInWords",
+        "purpose",
+        "financialYear",
+        "paymentMode",
+        "transactionRef",
+        "mandateUmrn",
+        "status",
+        "validFrom",
+        "validUntil",
+        "issuedAt"
+      ]
+    },
+    "ReceiptVerification": {
+      "title": "ReceiptVerification",
+      "description": "PII-free public authenticity verification record for an official MLMDF money receipt.",
+      "type": "object",
+      "properties": {
+        "receiptId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "receiptNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^MLMDF/(MR|DON)/[0-9]{4}-[0-9]{2}/[0-9]{6}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "maskedMemberName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "membershipNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 32,
+          "pattern": "^(MLMDF-[0-9]{4}-[0-9]{4,6}|DONOR|CASH-DONOR)$"
+        },
+        "amountInr": {
+          "type": "number"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "INITIAL_MEMBERSHIP",
+            "YEARLY_MEMBERSHIP",
+            "LIFETIME_MEMBERSHIP",
+            "ANNUAL_AUTO_RENEWAL",
+            "VOLUNTARY_DONATION",
+            "CASH_DONATION"
+          ]
+        },
+        "financialYear": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "issuedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ISSUED", "VOIDED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "receiptId",
+        "receiptNumber",
+        "userId",
+        "maskedMemberName",
+        "membershipNumber",
+        "amountInr",
+        "purpose",
+        "financialYear",
+        "issuedDate",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Delegated secretariat administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["secretariat_admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AdminEmailGrant": {
+      "title": "AdminEmailGrant",
+      "description": "Email-based administrator authorization entry with granular work-nature permissions managed by authorized Super Admins. Only verified accounts whose lowercase email appears here (or the bootstrapped Primary Super Admin) can access MLMDF admin panels.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "designation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super_admin",
+            "treasurer_admin",
+            "receipt_desk_admin",
+            "expenditure_admin",
+            "accounts_auditor",
+            "custom_admin",
+            "secretariat_admin"
+          ]
+        },
+        "permissions": {
+          "type": "array",
+          "description": "Granular admin rights granted according to the person's nature of work."
+        },
+        "workScope": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "addedByEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "designation", "role", "permissions", "addedByEmail", "createdAt"]
+    },
+    "MembershipNotification": {
+      "title": "MembershipNotification",
+      "description": "Automated 30-day expiration and AutoPay mandate verification reminder for an MLMDF member.",
+      "type": "object",
+      "properties": {
+        "notificationId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "membershipNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^MLMDF-[0-9]{4}-[0-9]{4,6}$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "memberEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "validUntil": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "daysUntilExpiry": {
+          "type": "number"
+        },
+        "mandateStatus": {
+          "type": "string",
+          "enum": ["active", "paused", "missing"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["IN_APP_AUTO", "ADMIN_DISPATCH"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "acknowledged", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "notificationId",
+        "userId",
+        "memberId",
+        "membershipNumber",
+        "memberName",
+        "memberEmail",
+        "validUntil",
+        "daysUntilExpiry",
+        "mandateStatus",
+        "title",
+        "message",
+        "channel",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReceiptCounter": {
+      "title": "ReceiptCounter",
+      "description": "Single unified atomic sequential serial number generator for all official MLMDF money receipts (membership, annual AutoPay fees, online donations, and admin cash donations).",
+      "type": "object",
+      "properties": {
+        "counterId": {
+          "type": "string",
+          "enum": ["donation_receipts"]
+        },
+        "lastSerial": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["counterId", "lastSerial", "updatedAt"]
+    },
+    "DonationReceipt": {
+      "title": "DonationReceipt",
+      "description": "Official serially numbered donation money receipt supporting online donations and admin-issued cash donation receipts using the unified MLMDF/MR/YYYY-YY/XXXXXX format.",
+      "type": "object",
+      "properties": {
+        "donationId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serialNumber": {
+          "type": "number"
+        },
+        "receiptNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "pattern": "^MLMDF/(MR|DON)/[0-9]{4}-[0-9]{2}/[0-9]{6}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "donorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "donorEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "donorPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9+\\-\\s]{10,15}$"
+        },
+        "donorAddress": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "donorPan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^([A-Z]{5}[0-9]{4}[A-Z])?$"
+        },
+        "amountInr": {
+          "type": "number"
+        },
+        "amountInWords": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "donationCause": {
+          "type": "string",
+          "enum": [
+            "GENERAL_FUND",
+            "EDUCATION_SCHOLARSHIP",
+            "LEGAL_AID_ADVOCACY",
+            "CULTURAL_HERITAGE",
+            "COMMUNITY_RELIEF"
+          ]
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["UPI_QR", "UPI", "NET_BANKING", "CASH", "CHEQUE"]
+        },
+        "transactionRef": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_\\-\\s/]+$"
+        },
+        "financialYear": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "donationDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "issuedByRole": {
+          "type": "string",
+          "enum": ["SELF_ONLINE", "ADMIN_CASH_DESK"]
+        },
+        "issuedByEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "remarks": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ISSUED", "VOIDED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "donationId",
+        "serialNumber",
+        "receiptNumber",
+        "userId",
+        "donorName",
+        "donorEmail",
+        "donorPhone",
+        "donorAddress",
+        "district",
+        "donorPan",
+        "amountInr",
+        "amountInWords",
+        "donationCause",
+        "paymentMode",
+        "transactionRef",
+        "financialYear",
+        "donationDate",
+        "issuedByRole",
+        "issuedByEmail",
+        "remarks",
+        "status",
+        "createdAt"
+      ]
+    },
+    "EmailAnnouncement": {
+      "title": "EmailAnnouncement",
+      "description": "Immutable secretariat audit record of a bulk email announcement or newsletter sent via Gmail to registered MLMDF members.",
+      "type": "object",
+      "properties": {
+        "announcementId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ANNOUNCEMENT", "NEWSLETTER", "EVENT_NOTICE", "RENEWAL_CIRCULAR"]
+        },
+        "messagePreview": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "audienceLabel": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "districtFilter": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "deliveryMode": {
+          "type": "string",
+          "enum": ["BCC_BATCH", "INDIVIDUAL_PERSONALIZED"]
+        },
+        "recipientCount": {
+          "type": "number"
+        },
+        "sentCount": {
+          "type": "number"
+        },
+        "failedCount": {
+          "type": "number"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "announcementId",
+        "subject",
+        "category",
+        "messagePreview",
+        "audienceLabel",
+        "districtFilter",
+        "deliveryMode",
+        "recipientCount",
+        "sentCount",
+        "failedCount",
+        "senderUid",
+        "senderEmail",
+        "createdAt"
+      ]
+    },
+    "FinancialYearCounter": {
+      "title": "FinancialYearCounter",
+      "description": "Indian Financial Year (April 1 to March 31) atomic sequential counter for donation receipts and expenditure vouchers.",
+      "type": "object",
+      "properties": {
+        "financialYear": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "lastReceiptNumber": {
+          "type": "number"
+        },
+        "lastVoucherNumber": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["financialYear", "lastReceiptNumber", "lastVoucherNumber", "updatedAt"]
+    },
+    "AccountingReceipt": {
+      "title": "AccountingReceipt",
+      "description": "Unified donation receipt issued atomically on the server across Web, Mobile PWA, and Manual Office Desk channels.",
+      "type": "object",
+      "properties": {
+        "receiptNo": {
+          "type": "string",
+          "minLength": 14,
+          "maxLength": 32,
+          "pattern": "^RCPT/[0-9]{4}-[0-9]{2}/[0-9]{4,}$"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "financialYear": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "donorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "address": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 360
+        },
+        "panNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^([A-Z]{5}[0-9]{4}[A-Z])?$"
+        },
+        "fundCategory": {
+          "type": "string",
+          "enum": [
+            "General Fund",
+            "Corpus Fund",
+            "Education & Welfare",
+            "Relief & Medical",
+            "Foreign Contribution (FCRA)"
+          ]
+        },
+        "amountINR": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 6
+        },
+        "foreignAmount": {
+          "type": "number"
+        },
+        "exchangeRate": {
+          "type": "number"
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["UPI", "Card", "NetBanking", "Cash", "Cheque", "NEFT/RTGS/IMPS"]
+        },
+        "referenceNo": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "gatewayPaymentId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "sourceChannel": {
+          "type": "string",
+          "enum": ["web", "mobile", "manual_desk"]
+        },
+        "remarks": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "receiptNo",
+        "date",
+        "financialYear",
+        "donorName",
+        "phone",
+        "fundCategory",
+        "amountINR",
+        "currency",
+        "exchangeRate",
+        "paymentMode",
+        "referenceNo",
+        "sourceChannel",
+        "createdBy"
+      ]
+    },
+    "Expenditure": {
+      "title": "Expenditure",
+      "description": "Official outgoing expense voucher recorded by authorized accounting admins with atomic sequential numbering.",
+      "type": "object",
+      "properties": {
+        "voucherNo": {
+          "type": "string",
+          "minLength": 13,
+          "maxLength": 32,
+          "pattern": "^VCH/[0-9]{4}-[0-9]{2}/[0-9]{4,}$"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "financialYear": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "payeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Program & Welfare",
+            "Salaries & Honorarium",
+            "Office & Admin",
+            "Travel & Logistics",
+            "Events",
+            "Utilities & Rent",
+            "Equipment",
+            "Other"
+          ]
+        },
+        "fundCategory": {
+          "type": "string",
+          "enum": [
+            "General Fund",
+            "Corpus Fund",
+            "Education & Welfare",
+            "Relief & Medical",
+            "Foreign Contribution (FCRA)"
+          ]
+        },
+        "amountINR": {
+          "type": "number"
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["UPI", "Bank Transfer (NEFT/RTGS)", "Cash", "Cheque", "Card"]
+        },
+        "billReference": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "remarks": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "enteredBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "voucherNo",
+        "date",
+        "financialYear",
+        "payeeName",
+        "category",
+        "fundCategory",
+        "amountINR",
+        "paymentMode",
+        "billReference",
+        "enteredBy"
+      ]
+    },
+    "OrgProfile": {
+      "title": "OrgProfile",
+      "description": "Organization branding, address, statutory tax registrations (PAN/12A/80G/FCRA), and authorized signatory configuration for official receipts and reports.",
+      "type": "object",
+      "properties": {
+        "organizationName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 220
+        },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "registeredAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 360
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "officialEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "organizationPan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20
+        },
+        "registration12A": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "registration80G": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "registrationFCRA": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "signatoryName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "signatoryDesignation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "organizationName",
+        "registeredAddress",
+        "signatoryName",
+        "signatoryDesignation"
+      ]
+    },
+    "ReceiptLookup": {
+      "title": "ReceiptLookup",
+      "description": "SHA-256 hash-keyed receipt verification projection keyed by SHA-256(receiptNo + registered phone or email). Strictly non-listable; readable only by exact hash.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "receiptNo": {
+          "type": "string",
+          "minLength": 14,
+          "maxLength": 32,
+          "pattern": "^RCPT/[0-9]{4}-[0-9]{2}/[0-9]{4,}$"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "financialYear": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "donorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "address": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 360
+        },
+        "panNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^([A-Z]{5}[0-9]{4}[A-Z])?$"
+        },
+        "fundCategory": {
+          "type": "string",
+          "enum": [
+            "General Fund",
+            "Corpus Fund",
+            "Education & Welfare",
+            "Relief & Medical",
+            "Foreign Contribution (FCRA)"
+          ]
+        },
+        "amountINR": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 6
+        },
+        "foreignAmount": {
+          "type": "number"
+        },
+        "exchangeRate": {
+          "type": "number"
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["UPI", "Card", "NetBanking", "Cash", "Cheque", "NEFT/RTGS/IMPS"]
+        },
+        "referenceNo": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "gatewayPaymentId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "sourceChannel": {
+          "type": "string",
+          "enum": ["web", "mobile", "manual_desk"]
+        },
+        "remarks": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "receiptNo",
+        "date",
+        "financialYear",
+        "donorName",
+        "phone",
+        "fundCategory",
+        "amountINR",
+        "currency",
+        "exchangeRate",
+        "paymentMode",
+        "referenceNo",
+        "sourceChannel",
+        "createdBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/memberships/{memberId}": {
+      "schema": { "$ref": "#/entities/Membership" },
+      "description": "Official MLMDF member records keyed by Firebase Auth UID."
+    },
+    "/mandates/{mandateId}": {
+      "schema": { "$ref": "#/entities/AutoDeductMandate" },
+      "description": "Automatic annual Rs. 300 AutoPay mandates deducted on 1st January every year."
+    },
+    "/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/AccountingReceipt" },
+      "description": "Unified donation receipts issued atomically on the server with sequential FY numbering (RCPT/YYYY-YY/0001)."
+    },
+    "/receipt_lookups/{lookupId}": {
+      "schema": { "$ref": "#/entities/ReceiptLookup" },
+      "description": "SHA-256 hash-keyed donor receipt verification lookup records (get-by-exact-hash only; listing forbidden)."
+    },
+    "/expenditures/{voucherId}": {
+      "schema": { "$ref": "#/entities/Expenditure" },
+      "description": "Outgoing expenditure vouchers recorded by authorized admins with sequential FY numbering (VCH/YYYY-YY/0001)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/OrgProfile" },
+      "description": "Organization configuration profile (settings/orgProfile) used across receipts, public portal, and reports."
+    },
+    "/public_verifications/{receiptId}": {
+      "schema": { "$ref": "#/entities/ReceiptVerification" },
+      "description": "PII-free public authenticity lookup records keyed by receiptId."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Secretariat administrators granted approval and audit access."
+    },
+    "/admin_emails/{emailKey}": {
+      "schema": { "$ref": "#/entities/AdminEmailGrant" },
+      "description": "Email-keyed allowlist of authorized secretariat administrators."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/MembershipNotification" },
+      "description": "Automated membership expiration and AutoPay verification reminders."
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/FinancialYearCounter" },
+      "description": "Indian Financial Year (FY2026-27) atomic sequential receipt and voucher counters managed server-side."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/DonationReceipt" },
+      "description": "Legacy serially numbered donation receipts."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/EmailAnnouncement" },
+      "description": "Audit log of bulk email announcements dispatched by administrators."
+    }
+  }
+}

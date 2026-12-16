@@ -1,0 +1,8 @@
+{
+  "name": "Meghalaya Linguistic Minority Development Forum",
+  "description": "Official membership registration (Rs. 300), automatic annual Rs. 300 AutoPay deducted on 1st January every year, and automatic official money receipt portal for the Meghalaya Linguistic Minority Development Forum, Shri Gurusingh Sabha, Gurudwara Community Hall, Goraline, Laitumkhrah, Shillong - 793003, Meghalaya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
